@@ -9,10 +9,26 @@ interface WinnerCardProps {
 }
 
 export function WinnerCard({ result, index, compact = false }: WinnerCardProps) {
+  const getMedalEmoji = () => {
+    if (index === 0) return { emoji: '🥇', label: 'First place' };
+    if (index === 1) return { emoji: '🥈', label: 'Second place' };
+    if (index === 2) return { emoji: '🥉', label: 'Third place' };
+    return { emoji: '🏆', label: 'Winner' };
+  };
+
+  const medal = getMedalEmoji();
+
   if (compact) {
     return (
-      <div className="flex items-center gap-3 p-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-sm transition-shadow">
-        <span className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 text-white font-bold text-sm">
+      <div
+        className="flex items-center gap-3 p-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-sm transition-shadow motion-reduce:transition-none"
+        role="listitem"
+        aria-label={`${medal.label}: ${result.winner.name} won ${result.prizeName}`}
+      >
+        <span
+          className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 text-white font-bold text-sm"
+          aria-hidden="true"
+        >
           {index + 1}
         </span>
         <div className="flex-1 min-w-0">
@@ -24,13 +40,17 @@ export function WinnerCard({ result, index, compact = false }: WinnerCardProps) 
             {result.prizeInstanceNumber > 1 && ` #${result.prizeInstanceNumber}`}
           </p>
         </div>
-        <span className="text-lg">🏆</span>
+        <span className="text-lg" role="img" aria-label={medal.label}>{medal.emoji}</span>
       </div>
     );
   }
 
   return (
-    <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-shadow">
+    <div
+      className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-shadow motion-reduce:transition-none"
+      role="listitem"
+      aria-label={`${medal.label}: ${result.winner.name} won ${result.prizeName}`}
+    >
       <div className="flex items-start gap-4">
         {/* Position Badge */}
         <div className="flex-shrink-0">
@@ -47,6 +67,7 @@ export function WinnerCard({ result, index, compact = false }: WinnerCardProps) 
                   : 'bg-gradient-to-br from-blue-400 to-blue-600'
               }
             `}
+            aria-hidden="true"
           >
             {index + 1}
           </div>
@@ -57,7 +78,7 @@ export function WinnerCard({ result, index, compact = false }: WinnerCardProps) 
           {/* Prize */}
           <div className="mb-2">
             <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300">
-              🎁 {result.prizeName}
+              <span role="img" aria-label="Prize">🎁</span> {result.prizeName}
               {result.prizeInstanceNumber > 1 && (
                 <span className="text-purple-500 dark:text-purple-400">
                   #{result.prizeInstanceNumber}
@@ -85,8 +106,8 @@ export function WinnerCard({ result, index, compact = false }: WinnerCardProps) 
         </div>
 
         {/* Trophy */}
-        <div className="flex-shrink-0 text-2xl">
-          {index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '🏆'}
+        <div className="flex-shrink-0 text-2xl" role="img" aria-label={medal.label}>
+          {medal.emoji}
         </div>
       </div>
     </div>

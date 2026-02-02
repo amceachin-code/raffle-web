@@ -161,20 +161,20 @@ export function DataPreviewTable(props: DataPreviewTableProps) {
     <div className="space-y-4">
       {/* Import source badge */}
       {importMetadata && (
-        <div className="flex items-center gap-2 text-sm text-gray-600">
+        <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
           <SourceIcon source={importMetadata.source} />
           <span>
             {importMetadata.recordCount} {dataType} imported
             {importMetadata.fileName && ` from ${importMetadata.fileName}`}
           </span>
-          <span className="text-gray-400">
+          <span className="text-gray-400 dark:text-gray-500">
             {formatRelativeTime(new Date(importMetadata.importedAt))}
           </span>
         </div>
       )}
 
       {/* Table */}
-      <div className="border border-gray-200 rounded-lg overflow-hidden">
+      <div className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
           {dataType === 'participants' ? (
             <ParticipantsTable
@@ -242,26 +242,26 @@ function ParticipantsTable({
   };
 
   return (
-    <table className="min-w-full divide-y divide-gray-200">
-      <thead className="bg-gray-50">
+    <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+      <thead className="bg-gray-50 dark:bg-gray-800">
         <tr>
-          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
             Name
           </th>
-          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
             Email
           </th>
-          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
             ID
           </th>
-          <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider w-24">
+          <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider w-24">
             Actions
           </th>
         </tr>
       </thead>
-      <tbody className="bg-white divide-y divide-gray-200">
+      <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
         {data.map((participant) => (
-          <tr key={participant.id} className="hover:bg-gray-50">
+          <tr key={participant.id} className="hover:bg-gray-50 dark:hover:bg-gray-800">
             {editingId === participant.id ? (
               <>
                 <td className="px-4 py-2">
@@ -271,6 +271,7 @@ function ParticipantsTable({
                       setEditValues((v) => ({ ...v, name: e.target.value }))
                     }
                     className="py-1"
+                    aria-label="Edit name"
                   />
                 </td>
                 <td className="px-4 py-2">
@@ -280,6 +281,7 @@ function ParticipantsTable({
                       setEditValues((v) => ({ ...v, email: e.target.value }))
                     }
                     className="py-1"
+                    aria-label="Edit email"
                   />
                 </td>
                 <td className="px-4 py-2">
@@ -289,21 +291,24 @@ function ParticipantsTable({
                       setEditValues((v) => ({ ...v, externalId: e.target.value }))
                     }
                     className="py-1"
+                    aria-label="Edit ID"
                   />
                 </td>
                 <td className="px-4 py-2 text-right">
                   <div className="flex justify-end gap-1">
                     <button
                       onClick={saveEdit}
-                      className="p-1 text-green-600 hover:bg-green-50 rounded"
+                      className="p-1 text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20 rounded focus:outline-none focus:ring-2 focus:ring-green-500"
                       title="Save"
+                      aria-label="Save changes"
                     >
                       <CheckIcon />
                     </button>
                     <button
                       onClick={cancelEdit}
-                      className="p-1 text-gray-600 hover:bg-gray-100 rounded"
+                      className="p-1 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded focus:outline-none focus:ring-2 focus:ring-gray-500"
                       title="Cancel"
+                      aria-label="Cancel editing"
                     >
                       <XIcon />
                     </button>
@@ -312,28 +317,30 @@ function ParticipantsTable({
               </>
             ) : (
               <>
-                <td className="px-4 py-3 text-sm text-gray-900">
+                <td className="px-4 py-3 text-sm text-gray-900 dark:text-white">
                   {participant.name}
                 </td>
-                <td className="px-4 py-3 text-sm text-gray-500">
+                <td className="px-4 py-3 text-sm text-gray-500 dark:text-gray-400">
                   {participant.email || '-'}
                 </td>
-                <td className="px-4 py-3 text-sm text-gray-500">
+                <td className="px-4 py-3 text-sm text-gray-500 dark:text-gray-400">
                   {participant.externalId || '-'}
                 </td>
                 <td className="px-4 py-3 text-right">
                   <div className="flex justify-end gap-1">
                     <button
                       onClick={() => startEditing(participant)}
-                      className="p-1 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded"
+                      className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
                       title="Edit"
+                      aria-label={`Edit ${participant.name}`}
                     >
                       <PencilIcon />
                     </button>
                     <button
                       onClick={() => onRemove(participant.id)}
-                      className="p-1 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded"
+                      className="p-1 text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded focus:outline-none focus:ring-2 focus:ring-red-500"
                       title="Remove"
+                      aria-label={`Remove ${participant.name}`}
                     >
                       <TrashIcon />
                     </button>
@@ -389,23 +396,23 @@ function PrizesTable({
 
   return (
     <>
-      <table className="min-w-full divide-y divide-gray-200">
-        <thead className="bg-gray-50">
+      <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+        <thead className="bg-gray-50 dark:bg-gray-800">
           <tr>
-            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
               Prize Name
             </th>
-            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-24">
+            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider w-24">
               Quantity
             </th>
-            <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider w-24">
+            <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider w-24">
               Actions
             </th>
           </tr>
         </thead>
-        <tbody className="bg-white divide-y divide-gray-200">
+        <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
           {data.map((prize) => (
-            <tr key={prize.id} className="hover:bg-gray-50">
+            <tr key={prize.id} className="hover:bg-gray-50 dark:hover:bg-gray-800">
               {editingId === prize.id ? (
                 <>
                   <td className="px-4 py-2">
@@ -415,6 +422,7 @@ function PrizesTable({
                         setEditValues((v) => ({ ...v, name: e.target.value }))
                       }
                       className="py-1"
+                      aria-label="Edit prize name"
                     />
                   </td>
                   <td className="px-4 py-2">
@@ -429,21 +437,24 @@ function PrizesTable({
                         }))
                       }
                       className="py-1 w-20"
+                      aria-label="Edit quantity"
                     />
                   </td>
                   <td className="px-4 py-2 text-right">
                     <div className="flex justify-end gap-1">
                       <button
                         onClick={saveEdit}
-                        className="p-1 text-green-600 hover:bg-green-50 rounded"
+                        className="p-1 text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20 rounded focus:outline-none focus:ring-2 focus:ring-green-500"
                         title="Save"
+                        aria-label="Save changes"
                       >
                         <CheckIcon />
                       </button>
                       <button
                         onClick={cancelEdit}
-                        className="p-1 text-gray-600 hover:bg-gray-100 rounded"
+                        className="p-1 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded focus:outline-none focus:ring-2 focus:ring-gray-500"
                         title="Cancel"
+                        aria-label="Cancel editing"
                       >
                         <XIcon />
                       </button>
@@ -452,25 +463,27 @@ function PrizesTable({
                 </>
               ) : (
                 <>
-                  <td className="px-4 py-3 text-sm text-gray-900">
+                  <td className="px-4 py-3 text-sm text-gray-900 dark:text-white">
                     {prize.name}
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-500">
+                  <td className="px-4 py-3 text-sm text-gray-500 dark:text-gray-400">
                     {prize.quantity}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex justify-end gap-1">
                       <button
                         onClick={() => startEditing(prize)}
-                        className="p-1 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded"
+                        className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
                         title="Edit"
+                        aria-label={`Edit ${prize.name}`}
                       >
                         <PencilIcon />
                       </button>
                       <button
                         onClick={() => onRemove(prize.id)}
-                        className="p-1 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded"
+                        className="p-1 text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded focus:outline-none focus:ring-2 focus:ring-red-500"
                         title="Remove"
+                        aria-label={`Remove ${prize.name}`}
                       >
                         <TrashIcon />
                       </button>
@@ -482,7 +495,7 @@ function PrizesTable({
           ))}
         </tbody>
       </table>
-      <div className="px-4 py-2 bg-gray-50 border-t border-gray-200 text-sm text-gray-600">
+      <div className="px-4 py-2 bg-gray-50 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 text-sm text-gray-600 dark:text-gray-400">
         Total: {totalPrizes} prize{totalPrizes !== 1 ? 's' : ''} to give away
       </div>
     </>

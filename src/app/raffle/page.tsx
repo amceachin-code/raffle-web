@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState, type ReactNode } from 'react';
 import { useRaffleStore } from '@/store/raffle-store';
 import { Header } from '@/components/Header';
 import {
@@ -11,6 +12,41 @@ import {
 } from '@/components/steps';
 import { ComplianceBanner } from '@/components/compliance';
 import type { RaffleStep } from '@/core/types';
+
+// Animated wrapper for step transitions
+function AnimatedStep({ children, isVisible }: { children: ReactNode; isVisible: boolean }) {
+  const [shouldRender, setShouldRender] = useState(isVisible);
+  const [isAnimating, setIsAnimating] = useState(false);
+
+  useEffect(() => {
+    if (isVisible) {
+      setShouldRender(true);
+      // Small delay to trigger animation
+      requestAnimationFrame(() => {
+        setIsAnimating(true);
+      });
+    } else {
+      setIsAnimating(false);
+      // Wait for animation to complete before unmounting
+      const timeout = setTimeout(() => {
+        setShouldRender(false);
+      }, 150);
+      return () => clearTimeout(timeout);
+    }
+  }, [isVisible]);
+
+  if (!shouldRender) return null;
+
+  return (
+    <div
+      className={`transition-all duration-150 motion-reduce:transition-none ${
+        isAnimating ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
+      }`}
+    >
+      {children}
+    </div>
+  );
+}
 
 export default function RafflePage() {
   const { currentStep, setCurrentStep, participants, prizes, results, raffleState } =
@@ -57,18 +93,24 @@ export default function RafflePage() {
       </div>
 
       {/* Main Content */}
-      <main className="pb-12">
-        {currentStep === 'import-participants' && <ImportParticipants />}
-        {currentStep === 'import-prizes' && <ImportPrizes />}
-        {currentStep === 'configure' && (
+      <main id="main-content" className="pb-12" role="main" aria-label="Raffle workflow" tabIndex={-1}>
+        <AnimatedStep isVisible={currentStep === 'import-participants'}>
+          <ImportParticipants />
+        </AnimatedStep>
+        <AnimatedStep isVisible={currentStep === 'import-prizes'}>
+          <ImportPrizes />
+        </AnimatedStep>
+        <AnimatedStep isVisible={currentStep === 'configure'}>
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <Configure />
             <div className="max-w-4xl mx-auto px-6">
               <ComplianceBanner />
             </div>
           </div>
-        )}
-        {currentStep === 'draw' && <DrawWinners />}
+        </AnimatedStep>
+        <AnimatedStep isVisible={currentStep === 'draw'}>
+          <DrawWinners />
+        </AnimatedStep>
       </main>
 
       {/* Footer */}

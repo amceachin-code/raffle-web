@@ -63,7 +63,7 @@ interface TabsListProps {
 export function TabsList({ children, className = '' }: TabsListProps) {
   return (
     <div
-      className={`flex border-b border-gray-200 ${className}`}
+      className={`flex border-b border-gray-200 dark:border-gray-700 ${className}`}
       role="tablist"
     >
       {children}
@@ -98,12 +98,12 @@ export function TabsTrigger({
         flex items-center gap-2 px-4 py-3
         text-sm font-medium
         border-b-2 -mb-px
-        transition-colors duration-150
-        focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-inset
+        transition-colors duration-150 motion-reduce:transition-none
+        focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-inset dark:focus:ring-offset-gray-900
         ${
           isActive
-            ? 'border-blue-600 text-blue-600'
-            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+            ? 'border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400'
+            : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600'
         }
         ${className}
       `}

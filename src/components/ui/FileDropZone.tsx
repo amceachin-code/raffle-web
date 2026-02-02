@@ -127,15 +127,16 @@ export function FileDropZone({
         onDrop={handleDrop}
         className={`
           relative border-2 border-dashed rounded-lg p-8
-          transition-colors duration-150 cursor-pointer
+          transition-colors duration-150 motion-reduce:transition-none cursor-pointer
+          focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-offset-2 dark:focus-within:ring-offset-gray-900
           ${
             disabled
-              ? 'bg-gray-50 border-gray-200 cursor-not-allowed'
+              ? 'bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-700 cursor-not-allowed'
               : isDragging
-              ? 'bg-blue-50 border-blue-400'
+              ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-400 dark:border-blue-500'
               : displayError
-              ? 'bg-red-50 border-red-300 hover:border-red-400'
-              : 'bg-gray-50 border-gray-300 hover:border-gray-400 hover:bg-gray-100'
+              ? 'bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-500 hover:border-red-400 dark:hover:border-red-400'
+              : 'bg-gray-50 dark:bg-gray-800 border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500 hover:bg-gray-100 dark:hover:bg-gray-750'
           }
         `}
       >
@@ -150,7 +151,7 @@ export function FileDropZone({
         <div className="text-center">
           <svg
             className={`mx-auto h-12 w-12 ${
-              displayError ? 'text-red-400' : 'text-gray-400'
+              displayError ? 'text-red-400 dark:text-red-500' : 'text-gray-400 dark:text-gray-500'
             }`}
             stroke="currentColor"
             fill="none"
@@ -166,23 +167,23 @@ export function FileDropZone({
           </svg>
           <p
             className={`mt-4 text-sm font-medium ${
-              displayError ? 'text-red-600' : 'text-gray-700'
+              displayError ? 'text-red-600 dark:text-red-400' : 'text-gray-700 dark:text-gray-300'
             }`}
           >
             {label}
           </p>
           {description && (
-            <p className="mt-1 text-xs text-gray-500">{description}</p>
+            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{description}</p>
           )}
           {accept && (
-            <p className="mt-2 text-xs text-gray-400">
+            <p className="mt-2 text-xs text-gray-400 dark:text-gray-500">
               Accepts: {accept}
             </p>
           )}
         </div>
       </div>
       {displayError && (
-        <p className="mt-2 text-sm text-red-600" role="alert">
+        <p className="mt-2 text-sm text-red-600 dark:text-red-400" role="alert">
           {displayError}
         </p>
       )}

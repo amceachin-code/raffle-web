@@ -43,18 +43,22 @@ export function ResultsList({ results, maxHeight = '400px' }: ResultsListProps) 
         <div className="flex items-center gap-2">
           {/* Search */}
           <div className="relative flex-1 sm:w-48">
+            <label htmlFor="winners-search" className="sr-only">Search winners</label>
             <input
-              type="text"
+              id="winners-search"
+              type="search"
               placeholder="Search winners..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full pl-8 pr-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:outline-none"
+              aria-describedby={searchQuery ? 'search-results-count' : undefined}
             />
             <svg
               className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
+              aria-hidden="true"
             >
               <path
                 strokeLinecap="round"
@@ -66,17 +70,18 @@ export function ResultsList({ results, maxHeight = '400px' }: ResultsListProps) 
           </div>
 
           {/* View Toggle */}
-          <div className="flex rounded-lg border border-gray-300 dark:border-gray-600 overflow-hidden">
+          <div className="flex rounded-lg border border-gray-300 dark:border-gray-600 overflow-hidden" role="group" aria-label="View mode">
             <button
               onClick={() => setViewMode('compact')}
-              className={`px-2 py-1 text-xs ${
+              className={`px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-inset ${
                 viewMode === 'compact'
                   ? 'bg-blue-600 text-white'
                   : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'
               }`}
-              title="Compact view"
+              aria-label="Compact view"
+              aria-pressed={viewMode === 'compact'}
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -87,14 +92,15 @@ export function ResultsList({ results, maxHeight = '400px' }: ResultsListProps) 
             </button>
             <button
               onClick={() => setViewMode('detailed')}
-              className={`px-2 py-1 text-xs ${
+              className={`px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-inset ${
                 viewMode === 'detailed'
                   ? 'bg-blue-600 text-white'
                   : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'
               }`}
-              title="Detailed view"
+              aria-label="Detailed view"
+              aria-pressed={viewMode === 'detailed'}
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -111,6 +117,8 @@ export function ResultsList({ results, maxHeight = '400px' }: ResultsListProps) 
       <div
         className="overflow-y-auto space-y-2"
         style={{ maxHeight }}
+        role="list"
+        aria-label="Winners list"
       >
         {filteredResults.length === 0 ? (
           <p className="text-center py-4 text-gray-500 dark:text-gray-400">
@@ -130,7 +138,7 @@ export function ResultsList({ results, maxHeight = '400px' }: ResultsListProps) 
 
       {/* Search results count */}
       {searchQuery && filteredResults.length !== results.length && (
-        <p className="text-sm text-gray-500 dark:text-gray-400 text-center">
+        <p id="search-results-count" className="text-sm text-gray-500 dark:text-gray-400 text-center" role="status" aria-live="polite">
           Showing {filteredResults.length} of {results.length} results
         </p>
       )}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import type { RaffleResult } from '@/core/types';
 
 interface CardRevealProps {
@@ -9,15 +9,42 @@ interface CardRevealProps {
   onRevealComplete?: () => void;
 }
 
+function usePrefersReducedMotion(): boolean {
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setPrefersReducedMotion(mediaQuery.matches);
+
+    const handler = (event: MediaQueryListEvent) => {
+      setPrefersReducedMotion(event.matches);
+    };
+
+    mediaQuery.addEventListener('change', handler);
+    return () => mediaQuery.removeEventListener('change', handler);
+  }, []);
+
+  return prefersReducedMotion;
+}
+
 export function CardReveal({ result, isRevealing, onRevealComplete }: CardRevealProps) {
   const [isFlipped, setIsFlipped] = useState(false);
   const [showContent, setShowContent] = useState(false);
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     if (isRevealing && result) {
       // Start flip animation
       setIsFlipped(false);
       setShowContent(false);
+
+      if (prefersReducedMotion) {
+        // Skip animation for reduced motion
+        setIsFlipped(true);
+        setShowContent(true);
+        onRevealComplete?.();
+        return;
+      }
 
       // Flip card after a brief delay
       const flipTimeout = setTimeout(() => {
@@ -35,7 +62,7 @@ export function CardReveal({ result, isRevealing, onRevealComplete }: CardReveal
         clearTimeout(contentTimeout);
       };
     }
-  }, [isRevealing, result, onRevealComplete]);
+  }, [isRevealing, result, onRevealComplete, prefersReducedMotion]);
 
   if (!result && !isRevealing) {
     return (
@@ -53,16 +80,25 @@ export function CardReveal({ result, isRevealing, onRevealComplete }: CardReveal
 
   return (
     <div className="perspective-1000">
+      {/* Screen reader announcement */}
+      {showContent && result && (
+        <div className="sr-only" role="status" aria-live="polite">
+          Winner announced: {result.winner.name} has won {result.prizeName}!
+        </div>
+      )}
       <div
         className={`
-          w-72 h-96 mx-auto transition-transform duration-600 transform-style-3d
+          w-72 h-96 mx-auto transform-style-3d
+          ${prefersReducedMotion ? '' : 'transition-transform duration-600'}
           ${isFlipped ? 'rotate-y-180' : ''}
         `}
         style={{
           transformStyle: 'preserve-3d',
-          transition: 'transform 0.6s',
+          transition: prefersReducedMotion ? 'none' : 'transform 0.6s',
           transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
         }}
+        role="img"
+        aria-label={showContent && result ? `Winner card showing ${result.winner.name} won ${result.prizeName}` : 'Raffle card'}
       >
         {/* Card Back */}
         <div
@@ -92,7 +128,7 @@ export function CardReveal({ result, isRevealing, onRevealComplete }: CardReveal
               {showContent && result && (
                 <>
                   {/* Trophy */}
-                  <div className="text-5xl mb-4 animate-bounce">🏆</div>
+                  <div className={`text-5xl mb-4 ${prefersReducedMotion ? '' : 'animate-bounce'}`} role="img" aria-label="Trophy">🏆</div>
 
                   {/* Prize */}
                   <div className="text-center mb-4">
@@ -132,24 +168,26 @@ export function CardReveal({ result, isRevealing, onRevealComplete }: CardReveal
                     )}
                   </div>
 
-                  {/* Confetti effect */}
-                  <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-xl">
-                    <div className="confetti-container">
-                      {[...Array(20)].map((_, i) => (
-                        <div
-                          key={i}
-                          className="confetti"
-                          style={{
-                            left: `${Math.random() * 100}%`,
-                            animationDelay: `${Math.random() * 0.5}s`,
-                            backgroundColor: ['#FFD700', '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4'][
-                              Math.floor(Math.random() * 5)
-                            ],
-                          }}
-                        />
-                      ))}
+                  {/* Confetti effect - hidden when reduced motion is preferred */}
+                  {!prefersReducedMotion && (
+                    <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-xl" aria-hidden="true">
+                      <div className="confetti-container">
+                        {[...Array(20)].map((_, i) => (
+                          <div
+                            key={i}
+                            className="confetti"
+                            style={{
+                              left: `${Math.random() * 100}%`,
+                              animationDelay: `${Math.random() * 0.5}s`,
+                              backgroundColor: ['#FFD700', '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4'][
+                                Math.floor(Math.random() * 5)
+                              ],
+                            }}
+                          />
+                        ))}
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </>
               )}
             </div>

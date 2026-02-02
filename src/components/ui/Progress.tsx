@@ -53,7 +53,7 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
           aria-valuemax={max}
         >
           <div
-            className={`${sizeStyles[size]} ${variantStyles[variant]} rounded-full transition-all duration-300 ease-out`}
+            className={`${sizeStyles[size]} ${variantStyles[variant]} rounded-full transition-all duration-300 ease-out motion-reduce:transition-none`}
             style={{ width: `${percentage}%` }}
           />
         </div>

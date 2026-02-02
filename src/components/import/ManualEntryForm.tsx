@@ -67,7 +67,7 @@ function ParticipantForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <h3 className="text-base font-medium text-gray-900">Add Participant</h3>
+      <h3 className="text-base font-medium text-gray-900 dark:text-white">Add Participant</h3>
 
       <Input
         label="Name"
@@ -145,7 +145,7 @@ function PrizeForm({ onAdd }: { onAdd: (prize: Omit<Prize, 'id'>) => void }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <h3 className="text-base font-medium text-gray-900">Add Prize</h3>
+      <h3 className="text-base font-medium text-gray-900 dark:text-white">Add Prize</h3>
 
       <Input
         label="Prize Name"
